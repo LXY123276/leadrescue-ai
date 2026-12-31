@@ -1,14 +1,46 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LeadRescue AI · 线索工作台</title>
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LeadRescue AI · v0.2</title>
 <style>
-*{box-sizing:border-box}body{background:#f2f6f6;color:#153432;font:15px/1.65 system-ui;margin:auto;width:min(94%,960px);padding:32px 0}header,article,form,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,article{justify-content:space-between}header strong{font-size:22px}small,p,label{color:#516969}section,article{background:white;padding:22px;border:1px solid #dde7e6;border-radius:16px;margin:16px 0}article{background:#103d3b;color:white;padding:28px}article b{display:block;font-size:28px;color:#8ef0cc}h2{font-size:19px;margin:0 0 12px}input,select,button{font:inherit;border:1px solid #cddbd9;padding:8px;border-radius:8px;background:white;color:inherit;max-width:100%}button{background:#087061;color:white;cursor:pointer;padding:8px 16px}input{width:160px}.row{border-top:1px solid #edf1ef;padding:14px 0}.row strong{flex:1;min-width:130px;overflow-wrap:anywhere}.row span{min-width:108px;text-align:right}label input{display:block}output{color:#087061;font-size:19px;font-weight:bold}aside{background:#edf8f4;border-radius:10px;padding:14px;margin-top:14px}
-</style>
-<header><strong>◈ LeadRescue AI</strong><small>离线演示 · 仅使用虚构数据</small></header>
-<article><div>待跟进<b id="count"></b></div><div>待跟进商机金额<b id="openSum"></b></div><div>已成交金额<b id="won"></b></div></article>
-<section><h2>销售线索</h2>
-<form id="add"><input aria-label="线索名称" placeholder="虚构线索名称" required maxlength="40" id="client"><input aria-label="预计金额" id="amount" placeholder="预计金额 (RM)" type="number" min="0" max="99999999" required><button>＋ 添加线索</button></form>
-<p>按预计金额从高到低排列。刷新页面会恢复示例数据。</p>
-<div id="rows"></div><aside id="tip" aria-live="polite">点击「生成话术」查看规则模板，不会自动发送。</aside></section>
-<section><h2>找回客户的月度 ROI 估算</h2>
-<form id="calc"><label>新增成交数<input type="number" min="0" value="3"></label><label>每单毛利 (RM)<input type="number" min="0" step=".01" value="400"></label><label>月投入 (RM)<input type="number" min="0" step=".01" value="200"></label></form>
-<p><output id="result"></output></p><small>净收益 = 新增成交数 × 每单毛利 − 月投入。ROI = 净收益 ÷ 月投入。此处独立试算，与上方商机金额无关。</small></section>
-<script src="demo.js"></script><script src="app.js"></script></html>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#182641;font:15px/1.6 system-ui,"Microsoft Yahei",sans-serif}
+header{background:#112344;color:white}nav,main{width:min(1120px,93%);margin:auto}nav,.flex,.item,form{display:flex;gap:12px;align-items:center;flex-wrap:wrap}nav{padding:18px 0}nav strong{font-size:21px;letter-spacing:-.5px}nav b{color:#7de3cf}nav small{color:#bccae3}nav select{margin-left:auto}
+main{padding:22px 0 55px}.spread{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:26px}h2{font-size:18px}small,label,p{color:#536480;font-size:14px}
+section,article,dialog{border:1px solid #dfe5f0;background:white;border-radius:17px;padding:21px;min-width:0}section{margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+article:first-child{background:#154b52;color:white}article:first-child small{color:#ceeee7}article b{display:block;font-size:clamp(19px,2.3vw,29px);overflow-wrap:anywhere}
+button,input,select,textarea,.button{font:inherit;padding:9px 13px;border-radius:9px;border:1px solid #d6deea;background:white;color:#213555;max-width:100%;min-width:0}
+button,.button{cursor:pointer;font-weight:600;text-decoration:none}button:hover,.button:hover{filter:brightness(.93)}.primary{color:white;background:#087567;border-color:transparent}
+.item{border-top:1px solid #e6eaf3;padding:14px 0}.grow{flex:1 1 165px;overflow-wrap:anywhere}.item strong{min-width:120px}.item small{display:block}
+.badge{background:#eaf0ff;border-radius:8px;color:#344f98;padding:4px 9px;font-size:13px}.hot{background:#fff1d9;color:#8d4700}
+#rows{margin:14px 0}#chart{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px}i{display:block;background:#edf1f8;border-radius:10px;overflow:hidden;margin:7px 0;height:9px}em{display:block;height:100%}
+#calc{margin:16px 0}label{display:block}label input,textarea{display:block;width:100%;margin-top:5px}output{font-size:19px;color:#08675b;font-weight:bold}
+dialog{width:min(460px,94%);color:inherit}dialog::backdrop{background:#0b1a3777}dialog form,dialog label{width:100%}dialog h2,dialog p,textarea{margin-bottom:12px}.danger,#alert{color:#ae3030}
+[hidden]{display:none!important}
+@media(max-width:730px){.grid{grid-template-columns:1fr;gap:8px}article{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px}#chart{grid-template-columns:1fr 1fr}section{padding:15px}.item .grow{flex-basis:100%}.item{gap:8px}.item button,.item select{padding:8px}nav{gap:7px}nav select{padding:6px}#calc label{flex:auto}}
+</style></head>
+<body>
+<header><nav><strong><b>◈</b> LeadRescue AI</strong><small>v0.2</small><select id="lang" aria-label="Language"><option>中文</option><option>English</option><option>Bahasa Melayu</option></select></nav></header>
+<main>
+<div class="flex spread"><h1 data-t="title"></h1><button id="add" class="primary" data-t="add"></button></div>
+<p id="alert" role="alert"></p><p data-t="privacy"></p>
+<div class="grid" id="metrics"></div>
+<section><div class="flex spread"><h2 data-t="dist"></h2><small id="total"></small></div><div id="chart"></div></section>
+<section>
+<div class="flex"><h2 class="grow" data-t="list"></h2><input type="search" id="search"><select id="filter"></select></div>
+<div id="rows"></div><p data-t="rule"></p>
+<div class="flex" style="margin-top:14px"><button id="export" data-t="download"></button><button id="load" data-t="upload"></button><input type="file" id="file" accept=".csv" hidden><button id="reset" data-t="reset"></button></div>
+</section>
+<section><h2 data-t="roi"></h2><form id="calc">
+<label class="grow"><span data-t="deals"></span><input type="number" min="0" max="100000" required value="3"></label>
+<label class="grow"><span data-t="profit"></span><input type="number" min="0" max="99999999" required step=".01" value="400"></label>
+<label class="grow"><span data-t="cost"></span><input type="number" min="0" max="99999999" required step=".01" value="200"></label></form>
+<output id="result"></output><p data-t="formula"></p></section>
+</main>
+<dialog id="editor"><h2 id="heading"></h2><form id="record">
+<label><span data-t="name"></span><input id="client" required maxlength="70"></label>
+<label><span data-t="amount"></span><input id="value" type="number" min="0" max="99999999" step=".01" required></label>
+<label><span data-t="phone"></span><input id="phone" type="tel" placeholder="+60…" maxlength="24"></label>
+<button class="primary" data-t="save"></button><button type="button" data-close data-t="cancel"></button><button type="button" class="danger" id="remove" data-t="remove"></button></form></dialog>
+<dialog id="draft"><h2 id="recipient"></h2><p data-t="notice"></p><textarea id="message" rows="5" aria-label="WhatsApp"></textarea><div class="flex"><a class="button primary" id="send" rel="noopener noreferrer" target="_blank">WhatsApp ↗</a><button data-close data-t="cancel"></button></div><p id="missing"></p></dialog>
+<script src="demo.js"></script><script src="app.js?v=2"></script></body></html>
