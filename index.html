@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LeadRescue AI · 线索工作台</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f6f6;color:#153432;font:15px/1.65 system-ui;margin:auto;width:min(94%,960px);padding:32px 0}header,article,form,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,article{justify-content:space-between}header strong{font-size:22px}small,p,label{color:#516969}section,article{background:white;padding:22px;border:1px solid #dde7e6;border-radius:16px;margin:16px 0}article{background:#103d3b;color:white;padding:28px}article b{display:block;font-size:28px;color:#8ef0cc}h2{font-size:19px;margin:0 0 12px}input,select,button{font:inherit;border:1px solid #cddbd9;padding:8px;border-radius:8px;background:white;color:inherit;max-width:100%}button{background:#087061;color:white;cursor:pointer;padding:8px 16px}input{width:160px}.row{border-top:1px solid #edf1ef;padding:14px 0}.row strong{flex:1;min-width:130px;overflow-wrap:anywhere}.row span{min-width:108px;text-align:right}label input{display:block}output{color:#087061;font-size:19px;font-weight:bold}aside{background:#edf8f4;border-radius:10px;padding:14px;margin-top:14px}
+</style>
+<header><strong>◈ LeadRescue AI</strong><small>离线演示 · 仅使用虚构数据</small></header>
+<article><div>待跟进<b id="count"></b></div><div>待跟进商机金额<b id="openSum"></b></div><div>已成交金额<b id="won"></b></div></article>
+<section><h2>销售线索</h2>
+<form id="add"><input aria-label="线索名称" placeholder="虚构线索名称" required maxlength="40" id="client"><input aria-label="预计金额" id="amount" placeholder="预计金额 (RM)" type="number" min="0" max="99999999" required><button>＋ 添加线索</button></form>
+<p>按预计金额从高到低排列。刷新页面会恢复示例数据。</p>
+<div id="rows"></div><aside id="tip" aria-live="polite">点击「生成话术」查看规则模板，不会自动发送。</aside></section>
+<section><h2>找回客户的月度 ROI 估算</h2>
+<form id="calc"><label>新增成交数<input type="number" min="0" value="3"></label><label>每单毛利 (RM)<input type="number" min="0" step=".01" value="400"></label><label>月投入 (RM)<input type="number" min="0" step=".01" value="200"></label></form>
+<p><output id="result"></output></p><small>净收益 = 新增成交数 × 每单毛利 − 月投入。ROI = 净收益 ÷ 月投入。此处独立试算，与上方商机金额无关。</small></section>
+<script src="demo.js"></script><script src="app.js"></script></html>
