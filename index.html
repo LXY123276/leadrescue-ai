@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LeadRescue AI · v0.2</title>
+<title>LeadRescue AI · v0.3</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#182641;font:15px/1.6 system-ui,"Microsoft Yahei",sans-serif}
 header{background:#112344;color:white}nav,main{width:min(1120px,93%);margin:auto}nav,.flex,.item,form{display:flex;gap:12px;align-items:center;flex-wrap:wrap}nav{padding:18px 0}nav strong{font-size:21px;letter-spacing:-.5px}nav b{color:#7de3cf}nav small{color:#bccae3}nav select{margin-left:auto}
@@ -18,9 +18,10 @@ button,.button{cursor:pointer;font-weight:600;text-decoration:none}button:hover,
 dialog{width:min(460px,94%);color:inherit}dialog::backdrop{background:#0b1a3777}dialog form,dialog label{width:100%}dialog h2,dialog p,textarea{margin-bottom:12px}.danger,#alert{color:#ae3030}
 [hidden]{display:none!important}
 @media(max-width:730px){.grid{grid-template-columns:1fr;gap:8px}article{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px}#chart{grid-template-columns:1fr 1fr}section{padding:15px}.item .grow{flex-basis:100%}.item{gap:8px}.item button,.item select{padding:8px}nav{gap:7px}nav select{padding:6px}#calc label{flex:auto}}
+#assist{background:#edf6f6;padding:14px;border-radius:12px;margin:12px 0}#assist p{margin:8px 0}#suggestion{white-space:pre-wrap;overflow-wrap:anywhere;color:#123c46}button:disabled{opacity:.55;cursor:default}#draft{width:min(540px,94%)}#draft textarea{font-size:16px}
 </style></head>
 <body>
-<header><nav><strong><b>◈</b> LeadRescue AI</strong><small>v0.2</small><select id="lang" aria-label="Language"><option>中文</option><option>English</option><option>Bahasa Melayu</option></select></nav></header>
+<header><nav><strong><b>◈</b> LeadRescue AI</strong><small>v0.3</small><select id="lang" aria-label="Language"><option>中文</option><option>English</option><option>Bahasa Melayu</option></select></nav></header>
 <main>
 <div class="flex spread"><h1 data-t="title"></h1><button id="add" class="primary" data-t="add"></button></div>
 <p id="alert" role="alert"></p><p data-t="privacy"></p>
@@ -42,5 +43,12 @@ dialog{width:min(460px,94%);color:inherit}dialog::backdrop{background:#0b1a3777}
 <label><span data-t="amount"></span><input id="value" type="number" min="0" max="99999999" step=".01" required></label>
 <label><span data-t="phone"></span><input id="phone" type="tel" placeholder="+60…" maxlength="24"></label>
 <button class="primary" data-t="save"></button><button type="button" data-close data-t="cancel"></button><button type="button" class="danger" id="remove" data-t="remove"></button></form></dialog>
-<dialog id="draft"><h2 id="recipient"></h2><p data-t="notice"></p><textarea id="message" rows="5" aria-label="WhatsApp"></textarea><div class="flex"><a class="button primary" id="send" rel="noopener noreferrer" target="_blank">WhatsApp ↗</a><button data-close data-t="cancel"></button></div><p id="missing"></p></dialog>
-<script src="demo.js"></script><script src="app.js?v=2"></script></body></html>
+<dialog id="draft"><h2 id="recipient"></h2><p data-t="notice"></p><div id="assist">
+<div class="flex spread"><strong data-t="assistant"></strong><select id="tone" aria-label="Tone"></select></div>
+<p id="state" role="status"></p>
+<div class="flex"><button class="primary" id="generate" data-t="generate"></button><button id="promptCopy" data-t="promptCopy"></button></div>
+<textarea id="manual" readonly hidden rows="4" aria-label="Prompt"></textarea><small id="copied" role="status"></small>
+<p id="suggestion"></p><button id="use" hidden data-t="use"></button>
+</div>
+<label for="message" data-t="finalText"></label><textarea id="message" rows="5" aria-label="WhatsApp"></textarea><div class="flex"><a class="button primary" id="send" rel="noopener noreferrer" target="_blank">WhatsApp ↗</a><button data-close data-t="cancel"></button></div><p id="missing"></p></dialog>
+<script src="demo.js"></script><script src="app.js?v=3"></script></body></html>

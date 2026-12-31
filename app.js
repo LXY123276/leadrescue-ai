@@ -15,7 +15,7 @@ const labels = {
  name:'线索名称|Lead name|Nama prospek',amount:'商机金额 (RM)|Deal value (RM)|Nilai jualan (RM)',
  phone:'WhatsApp 国际号码（选填，含国家码）|WhatsApp with country code (optional)|WhatsApp dengan kod negara (pilihan)',
  save:'保存|Save|Simpan',cancel:'关闭|Close|Tutup',remove:'删除|Delete|Padam',edit:'编辑|Edit|Sunting',
- notice:'规则模板，可编辑。点击 WhatsApp 会把号码和草稿传给 WhatsApp，需自行确认发送。|Editable template. Opening WhatsApp shares the number and draft with WhatsApp. Send manually.|Templat boleh disunting. Membuka WhatsApp berkongsi nombor dan draf dengan WhatsApp. Hantar secara manual.',
+ notice:'初始草稿来自模板，可编辑。点击 WhatsApp 会把号码和草稿传给 WhatsApp，需自行确认发送。|Editable template. Opening WhatsApp shares the number and draft with WhatsApp. Send manually.|Templat boleh disunting. Membuka WhatsApp berkongsi nombor dan draf dengan WhatsApp. Hantar secara manual.',
  missing:'先在编辑中填写国际号码。|Edit the lead to add an international number.|Sunting prospek untuk menambah nombor antarabangsa.',
  search:'搜索名称或号码|Search name or number|Cari nama atau nombor',all:'全部阶段|All stages|Semua peringkat',
  pending:'待跟进|New|Baharu',contact:'已联系|Contacted|Dihubungi',won:'已成交|Won|Berjaya',closed:'已关闭|Closed|Ditutup',
@@ -127,6 +127,7 @@ function draft(x){
  $('send').hidden=!x.phone;
  $('message').oninput=()=>$('send').href=x.phone?'https://wa.me/'+x.phone+'?text='+encodeURIComponent($('message').value):'';
  $('message').oninput();$('draft').showModal();
+ prepareAI(x.status);
 }
 $('add').onclick=()=>edit(null);
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
@@ -181,4 +182,90 @@ $('file').onchange=async e=>{
   if(confirm(incoming.length+' · '+t('confirm'))){data=incoming;clearSearch();save()}
  }catch{alert(t('bad'))}
 };
+Object.assign(labels,{
+ assistant:'本机 AI · 英文|On-device AI · English|AI tempatan · Inggeris',
+ toneWarm:'亲切|Friendly|Mesra',toneFormal:'专业|Professional|Profesional',toneBrief:'简短|Brief|Ringkas',
+ generate:'生成英文建议|Generate in English|Jana dalam bahasa Inggeris',
+ promptCopy:'复制提示词|Copy prompt|Salin arahan',
+ finalText:'待发送草稿|Outgoing draft|Draf akhir',
+ use:'用建议替换草稿|Replace draft with suggestion|Ganti draf dengan cadangan',
+ ready:'仅使用销售阶段和语气。可复制提示词到 ChatGPT 生成当前界面语言的文案。|Uses stage and tone only. Copy the prompt to ChatGPT for an alternative.|Hanya peringkat dan nada digunakan. Salin arahan ke ChatGPT untuk bahasa paparan.',
+ check:'正在检查设备…|Checking device…|Menyemak peranti…',
+ unavailable:'本机模型不可用。可复制提示词，粘贴到 ChatGPT，再把回复填入草稿。|Local model unavailable. Copy the prompt into ChatGPT and paste the reply below.|Model tidak tersedia. Salin arahan ke ChatGPT dan tampal jawapan di bawah.',
+ downloadAI:'点击生成将下载或继续下载本机模型，建议使用 Wi-Fi。|Generate starts or resumes a model download. Use Wi-Fi.|Penjanaan memuat turun model. Gunakan Wi-Fi.',
+ working:'正在生成英文草稿…|Generating an English draft…|Menjana draf bahasa Inggeris…',
+ review:'AI 建议，请核对后再采用。|Review the AI suggestion before using it.|Semak cadangan AI dahulu.',
+ retry:'生成失败，原草稿已保留。可重试或复制提示词。|Generation failed. Draft preserved. Retry or copy prompt.|Gagal menjana. Draf asal disimpan. Cuba lagi atau salin arahan.',
+ copied:'已复制，粘贴到 ChatGPT 即可。|Copied. Paste into ChatGPT.|Disalin. Tampal ke ChatGPT.',
+ manual:'请手动复制下方提示词。|Copy the prompt manually.|Salin arahan secara manual.'
+});
+const optionsAI={expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[{type:'text',languages:['en']}]};
+function instruction(stage,tone,language){
+ const goal=['Ask a new prospect about their main need.','Check if a prospect has questions about a proposal.','Thank a customer and ask for feedback.'][stage];
+ return 'Write one '+['friendly','professional','very brief'][tone]+' WhatsApp message in '+['Simplified Chinese','English','Bahasa Melayu'][language]+'. '+goal+' Use at most two short sentences with one question. No placeholders, invented details, promises, links or pressure. Return only the message.';
+}
+let currentAI;
+function stopAI(){
+ if(currentAI)currentAI.abort();
+ currentAI=null;
+}
+$('draft').onclose=stopAI;
+async function prepareAI(stage){
+ stopAI();
+ const controller=currentAI=new AbortController(),signal=controller.signal;
+ const tone=$('tone'),go=$('generate'),use=$('use'),preview=$('suggestion'),state=$('state');
+ choices(tone,['toneWarm','toneFormal','toneBrief'],0);
+ go.disabled=true;tone.disabled=false;
+ function clear(){
+  use.hidden=true;preview.textContent='';$('manual').hidden=true;$('copied').textContent='';
+ }
+ clear();
+ state.textContent=t('check');
+ $('promptCopy').onclick=async()=>{
+  const text=instruction(stage,tone.selectedIndex,lang);
+  try{
+   await navigator.clipboard.writeText(text);
+   if(!signal.aborted)$('copied').textContent=t('copied');
+  }catch{
+   if(signal.aborted)return;
+   $('manual').value=text;$('manual').hidden=false;$('manual').select();$('copied').textContent=t('manual');
+  }
+ };
+ use.onclick=()=>{
+  $('message').value=preview.textContent;$('message').oninput();$('message').focus();
+ };
+ let hint=t('unavailable');
+ tone.onchange=()=>{clear();state.textContent=hint};
+ go.onclick=async()=>{
+  clear();go.disabled=tone.disabled=true;
+  let session;
+  try{
+   state.textContent=hint;
+   session=await LanguageModel.create({...optionsAI,signal,monitor(m){
+    m.addEventListener('downloadprogress',e=>{
+     if(!signal.aborted)state.textContent=t('downloadAI')+' '+Math.round(e.loaded*100)+'%';
+    });
+   }});
+   if(signal.aborted)return;
+   hint=t('ready');state.textContent=t('working');
+   const result=(await session.prompt(instruction(stage,tone.selectedIndex,1),{signal})).trim();
+   if(signal.aborted)return;
+   if(!result)throw Error();
+   preview.textContent=result;use.hidden=false;state.textContent=t('review');
+  }catch{
+   if(!signal.aborted)state.textContent=t('retry');
+  }finally{
+   if(!signal.aborted)go.disabled=tone.disabled=false;
+   if(session&&!signal.aborted)session.destroy();
+  }
+ };
+ try{
+  const status=await LanguageModel.availability(optionsAI);
+  if(signal.aborted)return;
+  if(['available','downloadable','downloading'].includes(status)){
+   hint=t(status==='available'?'ready':'downloadAI');go.disabled=false;
+  }
+ }catch{}
+ if(!signal.aborted)state.textContent=hint;
+}
 translate();

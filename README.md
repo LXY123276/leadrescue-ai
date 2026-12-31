@@ -1,8 +1,8 @@
-# LeadRescue AI · v0.2
+# LeadRescue AI · v0.3
 
 [Try the demo](https://lxy123276.github.io/leadrescue-ai/) · 中文 / English / Bahasa Melayu
 
-A browser-only sales follow-up demo for small teams in Malaysia. Track fictional leads in RM, prioritize follow-ups and estimate monthly ROI. No build step, paid API or account required. Rules and editable templates power this version. No model inference or automated messaging.
+A browser-only sales follow-up demo for small teams in Malaysia. Track fictional leads in RM, prioritize follow-ups and estimate monthly ROI. No build step, paid API or account required. Templates work everywhere. Optional English AI suggestions run on compatible Chrome desktops. Nothing is sent automatically.
 
 ## Quick start
 
@@ -28,10 +28,16 @@ Priority = 50 for pending or 25 for contacted + 1 per full RM 100 (up to 50 addi
 
 ## Windows 升级与试用
 
-将解压后的 index.html、app.js、demo.js、README.md 上传到仓库根目录，保留现有 LICENSE 和 .gitignore。发布后用 Ctrl + F5 刷新，确认左上角显示 v0.2。
+将解压后的 index.html、app.js、demo.js、README.md 上传到仓库根目录，保留现有 LICENSE 和 .gitignore。发布后用 Ctrl + F5 刷新，确认左上角显示 v0.3。
 
-仅使用虚构数据。线索保存在当前浏览器，清除网站数据会丢失。请先导出备份，导入和恢复示例都会在确认后替换全部线索。不要把 CSV 上传到公开仓库。话术来自规则模板。点击 WhatsApp 会将号码和草稿传给第三方，发送前请核对收件人。
+仅使用虚构数据。线索保存在当前浏览器，清除网站数据会丢失。请先导出备份，导入和恢复示例都会在确认后替换全部线索。不要把 CSV 上传到公开仓库。起始话术来自模板，可选本机 AI 英文建议。点击 WhatsApp 会将号码和草稿传给第三方，发送前请核对收件人。
 
 ## License
 
 MIT · See LICENSE.
+
+## Optional AI / 本机 AI
+
+Open Draft and select a tone. Generate in English uses the [Chrome Prompt API](https://developer.chrome.com/docs/ai/prompt-api) on supported devices. The first use may download Gemini Nano. Review the suggestion before choosing Replace. The model receives only a generic stage goal and tone. No lead names, phone numbers, amounts or existing draft text are included. No API key required.
+
+打开「跟进话术」，选择语气，点击「生成英文建议」。首次下载模型建议使用 Wi-Fi。核对后才点击「用建议替换草稿」。需要中文或马来文，或设备不支持本机模型时，切换界面语言，点击「复制提示词」，自行粘贴到 ChatGPT，再将结果粘回草稿。复制不会自动打开第三方服务。v0.3 沿用 v0.2 的本地存储，升级前建议导出备份。
